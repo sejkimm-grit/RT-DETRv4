@@ -26,8 +26,11 @@ class DetSolver(BaseSolver):
         self.train()
         args = self.cfg
 
-        n_parameters, model_stats = stats(self.cfg)
-        print(model_stats)
+        try:
+            n_parameters, model_stats = stats(self.cfg)
+            print(model_stats)
+        except Exception as exc:  # FLOPs profiling is informational; never fail training on it
+            print(f"[stats] skipped model FLOPs profiling: {exc}")
         print("-"*42 + "Start training" + "-"*43)
 
         self.self_lr_scheduler = False
