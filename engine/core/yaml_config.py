@@ -48,7 +48,10 @@ class YAMLConfig(BaseConfig):
 
     @property
     def teacher_model(self, ) -> torch.nn.Module:
-        if self._teacher_model is None and 'teacher_model' in self.yaml_cfg:
+        # A null/empty `teacher_model` (e.g. `teacher_model: null` in an
+        # override config) means teacher-free fine-tuning: skip building the
+        # DINOv3/DINOv2 teacher entirely instead of crashing on a None config.
+        if self._teacher_model is None and self.yaml_cfg.get('teacher_model'):
             teacher_model_cfg = self.yaml_cfg['teacher_model']
 
             model_type = teacher_model_cfg.pop('type', None)
